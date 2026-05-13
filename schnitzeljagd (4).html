@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR-Schnitzeljagd</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f6f5f2;--s:#fff;--b:#e5e3dc;--t:#1a1a18;--m:#88887a;--a:#2a52d4;--ab:#eef2fd;--ok:#eaf5ea;--okc:#1a6e1a;--er:#fdecea;--erc:#b83232;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;}
+header{background:var(--s);border-bottom:1px solid var(--b);padding:1rem 1.5rem;display:flex;align-items:center;gap:12px;}
+header h1{font-size:18px;font-weight:600;}
+header p{font-size:12px;color:var(--m);}
+.wrap{max-width:860px;margin:0 auto;padding:1.5rem 1rem 4rem;}
+.tabs{display:flex;gap:4px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:4px;margin-bottom:1.5rem;}
+.tab{flex:1;padding:9px 4px;border:none;background:none;border-radius:7px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--m);transition:all .15s;}
+.tab.active{background:var(--t);color:#fff;}
+.sec{display:none;}.sec.active{display:block;}
+.card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1.25rem;margin-bottom:1rem;}
+L{font-size:11px;color:var(--m);display:block;margin-bottom:4px;margin-top:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.fl{font-size:11px;color:var(--m);display:block;margin-bottom:4px;margin-top:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.fl:first-child{margin-top:0;}
+input[type=text],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--b);border-radius:8px;font-family:inherit;font-size:14px;background:var(--bg);color:var(--t);outline:none;transition:border-color .15s;}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--a);}
+textarea{resize:vertical;min-height:62px;}
+.btn{padding:8px 14px;border:1px solid var(--b);border-radius:8px;background:var(--s);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;color:var(--t);transition:background .15s;white-space:nowrap;display:inline-block;text-decoration:none;text-align:center;}
+.btn:hover{background:var(--bg);}
+.p{background:var(--t);color:#fff;border-color:var(--t);}.p:hover{opacity:.85;background:var(--t);}
+.d{color:var(--erc);border-color:#f0c8c8;}.d:hover{background:var(--er);}
+.sm{padding:5px 10px;font-size:12px;}
+.qh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap;}
+.ql{font-size:11px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.04em;}
+.tb{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.ts{background:#eef2fd;color:#2a52d4;}.tm{background:#fef3e2;color:#b45309;}
+.or{display:flex;gap:7px;align-items:center;margin-bottom:6px;}
+.or input[type=text]{flex:1;}
+.oc{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--m);cursor:pointer;white-space:nowrap;}
+.oc input{width:auto;}
+.info{background:#eef2fd;border:1px solid #c5d3f8;border-radius:10px;padding:.85rem 1rem;font-size:13px;color:#2a52d4;margin-bottom:1.25rem;line-height:1.6;}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:1rem;}
+.qc{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;}
+.qb{background:#fff;padding:8px;border-radius:6px;border:1px solid var(--b);}
+.rr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--b);}
+.rp{font-size:18px;width:28px;text-align:center;}
+.rn{flex:1;font-size:14px;font-weight:500;}
+.bw{width:90px;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.br{height:100%;background:var(--a);border-radius:3px;}
+.rs{font-size:12px;color:var(--m);white-space:nowrap;}
+.emp{text-align:center;padding:2.5rem;color:var(--m);font-size:14px;}
+.rt{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;}
+
+/* SPIELER SEITE */
+.pp{min-height:100vh;background:var(--bg);display:flex;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;}
+.pw{background:var(--s);border-radius:16px;padding:1.75rem;max-width:430px;width:100%;border:1px solid var(--b);}
+.pbg{display:inline-block;font-size:11px;padding:3px 10px;background:var(--ab);color:var(--a);border-radius:20px;margin-bottom:1rem;font-weight:600;}
+.pw h1{font-size:19px;font-weight:600;margin-bottom:6px;line-height:1.35;}
+.ph{font-size:13px;color:var(--m);margin-bottom:1rem;font-style:italic;}
+.pl{font-size:11px;color:var(--m);font-weight:600;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px;margin-top:14px;}
+.pl:first-child{margin-top:0;}
+.pi{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:8px;font-size:15px;font-family:inherit;background:var(--bg);color:var(--t);outline:none;transition:border-color .15s;}
+.pi:focus{border-color:var(--a);}
+.pc{width:100%;text-align:left;padding:11px 14px;border:1.5px solid var(--b);border-radius:8px;background:var(--bg);font-size:14px;cursor:pointer;margin-bottom:7px;font-family:inherit;color:var(--t);transition:all .12s;}
+.pc:hover{border-color:var(--a);background:var(--ab);}
+.pc.sel{border-color:var(--a);background:var(--ab);color:var(--a);font-weight:500;}
+.pc.cor{border-color:var(--okc)!important;background:var(--ok)!important;color:var(--okc)!important;}
+.pc.wrg{border-color:var(--erc)!important;background:var(--er)!important;color:var(--erc)!important;}
+.pb{width:100%;margin-top:14px;padding:13px;background:var(--t);color:#fff;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:500;}
+.pb:hover{opacity:.85;}
+.pm{padding:11px 14px;border-radius:8px;font-size:14px;margin-top:12px;font-weight:500;}
+.mok{background:var(--ok);color:var(--okc);}
+.mer{background:var(--er);color:var(--erc);}
+.div{border:none;border-top:1px solid var(--b);margin:16px 0;}
+
+@media print{
+  header,.tabs,.btn,.info{display:none!important;}
+  #se,#sr{display:none!important;}
+  #sq{display:block!important;}
+  .qc{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<script>
+var IS_PLAYER=new URLSearchParams(window.location.search).has('q');
+</script>
+
+<!-- ADMIN -->
+<div id="admin">
+<header>
+  <div>
+    <h1>&#128269; QR-Schnitzeljagd</h1>
+    <p>Fragen bearbeiten &middot; QR-Codes drucken &middot; Rangliste ansehen</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="sw('e',this)">&#9998; Fragen</button>
+    <button class="tab" onclick="sw('q',this)">&#9641; QR-Codes</button>
+    <button class="tab" onclick="sw('r',this)">&#127942; Rangliste</button>
+  </div>
+
+  <div id="se" class="sec active">
+    <div class="card">
+      <label class="fl">Name der Schnitzeljagd</label>
+      <input type="text" id="ht" value="Meine Schnitzeljagd" oninput="save()"/>
+    </div>
+    <div id="ql"></div>
+    <button class="btn p" style="width:100%;margin-top:4px;" onclick="addQ()">+ Frage hinzufügen</button>
+  </div>
+
+  <div id="sq" class="sec">
+    <div class="info">
+      &#128204; Lade diese Datei auf tiiny.host oder eine andere Website hoch. Trag die URL unten ein, dann werden die QR-Codes generiert. Teilnehmer scannen den Code &rarr; geben Namen ein &rarr; beantworten die Frage im Browser. Kein Download nötig.
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <input type="text" id="bu" placeholder="https://deine-seite.tiiny.site/schnitzeljagd.html" style="flex:1;font-size:12px;"/>
+        <button class="btn sm" onclick="renderQR()">OK</button>
+      </div>
+    </div>
+    <div id="qg" class="qg"></div>
+    <button class="btn p" onclick="window.print()" style="margin-top:1rem;">&#128438; Alle drucken</button>
+  </div>
+
+  <div id="sr" class="sec">
+    <div class="rt">
+      <p style="font-size:13px;color:var(--m);" id="rm">Rangliste</p>
+      <button class="btn sm" onclick="renderR()">&#8635; Aktualisieren</button>
+    </div>
+    <div class="card" id="rl"></div>
+    <button class="btn d sm" onclick="clrR()" style="margin-top:.75rem;">&#128465; Ergebnisse löschen</button>
+  </div>
+</div>
+</div>
+
+<!-- SPIELER -->
+<div id="player" style="display:none;">
+  <div class="pp"><div class="pw" id="pw"></div></div>
+</div>
+
+<script>
+var RK='sj_r8';
+var state={title:'Meine Schnitzeljagd',questions:[
+  {id:'q01',type:'single',text:'Was ist die Hauptstadt von Frankreich?',hint:'Stadt der Liebe',
+   options:[{t:'London',c:false},{t:'Berlin',c:false},{t:'Paris',c:true},{t:'Madrid',c:false}]},
+  {id:'q02',type:'multi',text:'Welche dieser Planeten gehören zu unserem Sonnensystem?',hint:'Es gibt 8 Planeten',
+   options:[{t:'Mars',c:true},{t:'Pluto',c:false},{t:'Jupiter',c:true},{t:'Andromeda',c:false}]},
+  {id:'q03',type:'single',text:'Wie viele Kontinente gibt es auf der Erde?',hint:'',
+   options:[{t:'5',c:false},{t:'6',c:false},{t:'7',c:true},{t:'8',c:false}]},
+  {id:'q04',type:'multi',text:'Welche dieser Tiere sind Säugetiere?',hint:'Warmblüter mit Fell',
+   options:[{t:'Delfin',c:true},{t:'Hai',c:false},{t:'Fledermaus',c:true},{t:'Krokodil',c:false}]},
+  {id:'q05',type:'single',text:'Wer hat die Relativitätstheorie entwickelt?',hint:'E = mc²',
+   options:[{t:'Isaac Newton',c:false},{t:'Albert Einstein',c:true},{t:'Nikola Tesla',c:false},{t:'Galileo Galilei',c:false}]},
+  {id:'q06',type:'single',text:'Welches ist das grösste Organ des menschlichen Körpers?',hint:'Es bedeckt den ganzen Körper',
+   options:[{t:'Leber',c:false},{t:'Lunge',c:false},{t:'Haut',c:true},{t:'Darm',c:false}]},
+  {id:'q07',type:'multi',text:'Welche dieser Sprachen sind romanische Sprachen?',hint:'Abstammung vom Lateinischen',
+   options:[{t:'Spanisch',c:true},{t:'Deutsch',c:false},{t:'Französisch',c:true},{t:'Englisch',c:false}]},
+  {id:'q08',type:'single',text:'In welchem Jahr begann der Zweite Weltkrieg?',hint:'',
+   options:[{t:'1933',c:false},{t:'1936',c:false},{t:'1939',c:true},{t:'1941',c:false}]},
+  {id:'q09',type:'single',text:'Welches chemische Element hat das Symbol O?',hint:'Wir atmen es täglich',
+   options:[{t:'Gold',c:false},{t:'Osmium',c:false},{t:'Sauerstoff',c:true},{t:'Ozon',c:false}]},
+  {id:'q10',type:'multi',text:'Welche dieser Städte sind Hauptstädte?',hint:'',
+   options:[{t:'Sydney',c:false},{t:'Wien',c:true},{t:'Barcelona',c:false},{t:'Tokio',c:true}]},
+  {id:'q11',type:'single',text:'Wie viele Saiten hat eine Standardgitarre?',hint:'',
+   options:[{t:'4',c:false},{t:'5',c:false},{t:'6',c:true},{t:'8',c:false}]},
+  {id:'q12',type:'single',text:'Welcher Kontinent ist der grösste der Welt?',hint:'',
+   options:[{t:'Afrika',c:false},{t:'Amerika',c:false},{t:'Asien',c:true},{t:'Europa',c:false}]},
+  {id:'q13',type:'multi',text:'Welche dieser Sportarten sind olympische Disziplinen?',hint:'',
+   options:[{t:'Schach',c:false},{t:'Schwimmen',c:true},{t:'Bogenschiessen',c:true},{t:'Cricket',c:false}]},
+  {id:'q14',type:'single',text:'Wie heisst die Währung Japans?',hint:'',
+   options:[{t:'Won',c:false},{t:'Yuan',c:false},{t:'Yen',c:true},{t:'Ringgit',c:false}]},
+  {id:'q15',type:'single',text:'Welches Tier ist das schnellste Landtier der Welt?',hint:'Eine Grosskatze aus Afrika',
+   options:[{t:'Löwe',c:false},{t:'Gepard',c:true},{t:'Springbock',c:false},{t:'Pferd',c:false}]}
+]};
+
+function uid(){return 'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function save(){
+  state.title=document.getElementById('ht').value||state.title;
+  try{localStorage.setItem('sj_state8',JSON.stringify(state));}catch(e){}
+}
+function loadState(){
+  try{var d=localStorage.getItem('sj_state8');if(d)state=JSON.parse(d);}catch(e){}
+  document.getElementById('ht').value=state.title;
+}
+function getR(){try{return JSON.parse(localStorage.getItem(RK)||'[]');}catch(e){return[];}}
+function saveR(r){try{localStorage.setItem(RK,JSON.stringify(r));}catch(e){}}
+
+function renderEditor(){
+  var list=document.getElementById('ql');
+  list.innerHTML='';
+  state.questions.forEach(function(q,i){
+    var d=document.createElement('div');
+    d.className='card';
+    var note=q.type==='multi'?' — mehrere möglich':'';
+    var opts='<label class="fl" style="margin-top:10px;">Antwortoptionen <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;">(Haken = richtig'+note+')</span></label>';
+    (q.options||[]).forEach(function(o,j){
+      opts+='<div class="or">'
+        +'<input type="text" value="'+esc(o.t)+'" placeholder="Option '+(j+1)+'" oninput="state.questions['+i+'].options['+j+'].t=this.value;save()"/>'
+        +'<label class="oc"><input type="checkbox" '+(o.c?'checked':'')+' onchange="state.questions['+i+'].options['+j+'].c=this.checked;save()"/> richtig</label>'
+        +'<button class="btn d sm" onclick="rmO('+i+','+j+')">&#10005;</button>'
+        +'</div>';
+    });
+    opts+='<button class="btn sm" style="margin-top:6px;" onclick="addO('+i+')">+ Option</button>';
+    d.innerHTML='<div class="qh">'
+      +'<span class="ql2">Frage '+(i+1)+'</span>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        +'<span class="tb '+(q.type==='single'?'ts':'tm')+'">'+(q.type==='single'?'Einzelauswahl':'Mehrfachauswahl')+'</span>'
+        +'<button class="btn sm d" onclick="rmQ('+i+')">&#10005; Löschen</button>'
+      +'</div></div>'
+      +'<label class="fl">Fragetext</label>'
+      +'<textarea oninput="state.questions['+i+'].text=this.value;save()">'+esc(q.text)+'</textarea>'
+      +'<label class="fl">Tipp (optional)</label>'
+      +'<input type="text" value="'+esc(q.hint||'')+'" placeholder="Kleiner Hinweis..." oninput="state.questions['+i+'].hint=this.value;save()"/>'
+      +'<label class="fl">Fragentyp</label>'
+      +'<select onchange="chgT('+i+',this.value)">'
+        +'<option value="single" '+(q.type==='single'?'selected':'')+'>Einzelauswahl — eine richtige Antwort</option>'
+        +'<option value="multi" '+(q.type==='multi'?'selected':'')+'>Mehrfachauswahl — mehrere richtig</option>'
+      +'</select>'+opts;
+    list.appendChild(d);
+  });
+}
+
+function addQ(){
+  state.questions.push({id:uid(),type:'single',text:'',hint:'',
+    options:[{t:'Option A',c:true},{t:'Option B',c:false},{t:'Option C',c:false},{t:'Option D',c:false}]});
+  save();renderEditor();
+  setTimeout(function(){window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});},50);
+}
+function rmQ(i){if(!confirm('Frage löschen?'))return;state.questions.splice(i,1);save();renderEditor();}
+function addO(i){state.questions[i].options.push({t:'',c:false});save();renderEditor();}
+function rmO(i,j){state.questions[i].options.splice(j,1);save();renderEditor();}
+function chgT(i,t){state.questions[i].type=t;save();renderEditor();}
+
+function renderQR(){
+  var g=document.getElementById('qg');
+  g.innerHTML='';
+  if(!state.questions.length){g.innerHTML='<p class="emp">Keine Fragen vorhanden.</p>';return;}
+  var base=(document.getElementById('bu').value||'').trim()||window.location.href.split('?')[0];
+  state.questions.forEach(function(q,i){
+    var payload={q:q,idx:i,total:state.questions.length,title:state.title};
+    var enc;
+    try{enc=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));}
+    catch(e){enc=btoa(JSON.stringify(payload));}
+    var url=base+'?q='+enc;
+    var card=document.createElement('div');card.className='qc';
+    var qb=document.createElement('div');qb.className='qb';
+    card.innerHTML='<p style="font-size:13px;font-weight:600;">Station '+(i+1)+'</p>';
+    card.appendChild(qb);
+    var tag=document.createElement('span');
+    tag.className='tb '+(q.type==='single'?'ts':'tm');
+    tag.textContent=q.type==='single'?'Einzelauswahl':'Mehrfachauswahl';
+    card.appendChild(tag);
+    var sub=document.createElement('p');
+    sub.style.cssText='font-size:11px;color:var(--m);line-height:1.4;';
+    sub.textContent=(q.text||'').substring(0,42)+((q.text||'').length>42?'...':'');
+    card.appendChild(sub);
+    var a=document.createElement('a');
+    a.href=url;a.target='_blank';a.className='btn sm';
+    a.style.cssText='width:100%;margin-top:4px;';
+    a.textContent='Vorschau öffnen';
+    card.appendChild(a);
+    g.appendChild(card);
+    try{new QRCode(qb,{text:url,width:148,height:148,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});}
+    catch(e){qb.innerHTML='<p style="font-size:11px;padding:8px;color:red;">Fehler</p>';}
+  });
+}
+
+function renderR(){
+  var rl=document.getElementById('rl');
+  var rm=document.getElementById('rm');
+  var res=getR();
+  if(!res.length){rm.textContent='';rl.innerHTML='<div class="emp">Noch keine Antworten eingegangen.</div>';return;}
+  var byN={};
+  res.forEach(function(r){
+    if(!byN[r.name])byN[r.name]={c:0,seen:{}};
+    if(!byN[r.name].seen[r.qid]){byN[r.name].seen[r.qid]=true;if(r.correct)byN[r.name].c++;}
+  });
+  var total=state.questions.length;
+  var sorted=Object.entries(byN).sort(function(a,b){return b[1].c-a[1].c;});
+  var medals=['🥇','🥈','🥉'];
+  rm.textContent=sorted.length+' Teilnehmer · '+total+' Fragen';
+  rl.innerHTML='';
+  sorted.forEach(function(e,i){
+    var name=e[0],sc=e[1].c;
+    var pct=total?Math.round(sc/total*100):0;
+    var row=document.createElement('div');row.className='rr';
+    row.innerHTML='<span class="rp">'+(medals[i]||(i+1)+'.')+' </span>'
+      +'<span class="rn">'+esc(name)+'</span>'
+      +'<div class="bw"><div class="br" style="width:'+pct+'%"></div></div>'
+      +'<span class="rs">'+sc+'/'+total+' · '+pct+'%</span>';
+    rl.appendChild(row);
+  });
+}
+function clrR(){if(!confirm('Alle Ergebnisse löschen?'))return;try{localStorage.removeItem(RK);}catch(e){}renderR();}
+
+function sw(t,btn){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.sec').forEach(function(x){x.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('s'+t).classList.add('active');
+  if(t==='q')renderQR();
+  if(t==='r')renderR();
+}
+
+// SPIELER SEITE
+function initPlayer(){
+  document.getElementById('admin').style.display='none';
+  document.getElementById('player').style.display='block';
+  var params=new URLSearchParams(window.location.search);
+  var data;
+  try{data=JSON.parse(decodeURIComponent(escape(atob(params.get('q')))));}
+  catch(e){document.getElementById('pw').innerHTML='<p style="color:red;padding:1rem;">Fehler beim Laden. Bitte QR-Code erneut scannen.</p>';return;}
+  var q=data.q,idx=data.idx,total=data.total,title=data.title;
+  var multi=q.type==='multi';
+  var corrIdx=(q.options||[]).map(function(o,j){return o.c?j:-1;}).filter(function(j){return j>=0;});
+  var optsHTML='';
+  if(multi)optsHTML+='<p style="font-size:12px;color:var(--m);margin-bottom:10px;">Mehrere Antworten möglich — alle richtigen auswählen.</p>';
+  (q.options||[]).forEach(function(o,j){
+    optsHTML+='<button class="pc" id="pc'+j+'" onclick="pSel('+j+','+multi+')">'+esc(o.t)+'</button>';
+  });
+  document.getElementById('pw').innerHTML=
+    '<span class="pbg">Station '+(idx+1)+' von '+total+' · '+esc(title)+'</span>'
+    +'<h1>'+esc(q.text)+'</h1>'
+    +(q.hint?'<p class="ph">&#128161; '+esc(q.hint)+'</p>':'')
+    +'<hr class="div"/>'
+    +'<label class="pl">Dein Name</label>'
+    +'<input class="pi" type="text" id="pname" placeholder="Name eingeben..." autocomplete="given-name"/>'
+    +'<label class="pl" style="margin-top:14px;">Deine Antwort</label>'
+    +optsHTML
+    +'<button class="pb" onclick="pChk('+JSON.stringify(corrIdx)+',\''+q.id+'\')">Antwort prüfen</button>'
+    +'<div id="pmsg"></div>';
+
+  var pSS=new Set();
+  window.pSel=function(j,multi){
+    if(!multi)pSS.clear();
+    pSS.has(j)?pSS.delete(j):pSS.add(j);
+    document.querySelectorAll('.pc').forEach(function(b,k){b.classList.toggle('sel',pSS.has(k));});
+  };
+  window.pChk=function(corrIdx,qid){
+    var name=(document.getElementById('pname').value||'').trim();
+    if(!name){
+      document.getElementById('pmsg').innerHTML='<div class="pm mer">&#9888; Bitte zuerst Namen eingeben!</div>';
+      document.getElementById('pname').focus();return;
+    }
+    var chosen=[...pSS];
+    if(!chosen.length){
+      document.getElementById('pmsg').innerHTML='<div class="pm mer">&#9888; Bitte eine Antwort auswählen!</div>';
+      return;
+    }
+    var ok=corrIdx.length===chosen.length&&corrIdx.every(function(x){return chosen.includes(x);});
+    document.querySelectorAll('.pc').forEach(function(b,k){
+      if(corrIdx.includes(k))b.classList.add('cor');
+      else if(chosen.includes(k))b.classList.add('wrg');
+      b.onclick=null;
+    });
+    document.getElementById('pmsg').innerHTML=ok
+      ?'<div class="pm mok">&#10003; Richtig! Weiter zur nächsten Station.</div>'
+      :'<div class="pm mer">&#10007; Leider falsch — versuch es nochmal!</div>';
+    try{
+      var r=JSON.parse(localStorage.getItem('sj_r8')||'[]');
+      var key=name+'__'+qid;
+      if(!r.find(function(x){return x.key===key;})){
+        r.push({key:key,name:name,qid:qid,correct:ok,time:Date.now()});
+        localStorage.setItem('sj_r8',JSON.stringify(r));
+      }
+    }catch(e){}
+    pSS.clear();
+  };
+}
+
+// INIT
+if(IS_PLAYER){
+  document.addEventListener('DOMContentLoaded',initPlayer);
+} else {
+  document.addEventListener('DOMContentLoaded',function(){
+    loadState();
+    renderEditor();
+  });
+}
+</script>
+</body>
+</html>
